@@ -22,6 +22,11 @@ const store = { get: () => { try { return localStorage.getItem(STORE); } catch {
 const select = document.getElementById('game');
 select.innerHTML = games.map((g) => `<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('');
 select.onchange = () => { location.hash = href(select.value, 'list'); };
+// lien d'évitement : met le focus sur le contenu sans toucher à l'adresse (le # sert au routage)
+// hauteur réelle du bandeau (il passe sur deux lignes sur écran étroit) : sert aux barres qui restent visibles
+const head = document.querySelector('.top');
+new ResizeObserver(() => document.documentElement.style.setProperty('--head', `${getComputedStyle(head).position === 'sticky' ? head.offsetHeight : 0}px`)).observe(head);
+document.querySelector('.skip').onclick = (e) => { e.preventDefault(); app.focus(); };
 
 export async function render() {
   if (!location.hash && ids.includes(store.get())) { location.replace(href(store.get(), 'list')); return; }
@@ -32,7 +37,7 @@ export async function render() {
   document.getElementById('brand').href = href(game.id, 'list');
   for (const a of document.querySelectorAll('.tabs-main a')) {
     a.href = href(game.id, a.dataset.view);
-    a.toggleAttribute('aria-current', a.dataset.view === TAB[route.view]);
+    if (a.dataset.view === TAB[route.view]) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
   let data;
   try { data = await loadGame(game); } catch { app.innerHTML = '<p>Impossible de charger les données de ce jeu.</p>'; return; }
@@ -40,6 +45,10 @@ export async function render() {
   document.title = `Pokédex — ${game.name}`; // les fiches le remplacent par leur nom
   const ctx = { data, game, games, route, go: (h) => { location.hash = h; } };
   VIEWS[route.view].render(app, ctx);
+  // clavier et lecteur d'écran : après un changement de page, on part du titre (la liste gère son propre retour)
+  if (rendered && route.view !== 'list') app.querySelector('h1')?.setAttribute('tabindex', '-1'), app.querySelector('h1')?.focus({ preventScroll: true });
+  rendered = true;
 }
+let rendered = false;
 addEventListener('hashchange', render);
 render();

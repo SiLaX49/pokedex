@@ -22,8 +22,8 @@ export function render(el, ctx) { (ctx.route.id ? one : list)(el, ctx); }
 function list(el, { data, game }) {
   const s = (state[game.id] ??= { q: '', type: '', cat: '' });
   const opt = (v, l, cur) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(l)}</option>`;
-  el.innerHTML = `<h1>Attaques</h1>
-    <div class="filters">
+  el.innerHTML = `<h1 class="page-title">Attaques</h1>
+    <div class="filters" role="search">
       <input id="q" type="search" placeholder="Nom (FR ou EN)" value="${esc(s.q)}" aria-label="Rechercher une attaque">
       <select id="type" aria-label="Type">${opt('', 'Tous les types', s.type)}${TYPES.map((t) => opt(t, t, s.type)).join('')}</select>
       <select id="cat" aria-label="Catégorie">${[['', 'Toutes catégories'], ['Physique', 'Physique'], ['Spéciale', 'Spéciale'], ['Statut', 'Statut']].map(([v, l]) => opt(v, l, s.cat)).join('')}</select>

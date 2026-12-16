@@ -11,7 +11,8 @@ export function render(el, { data, game }) {
   const s = (state[game.id] ??= { q: '', type: '', gen: '', showForms: false, sort: 'num', order: 'asc' });
   const opt = (v, label, cur) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(label)}</option>`;
   el.innerHTML = `
-    <div class="filters">
+    <h1 class="page-title">Pokédex <span>${esc(game.name)}</span></h1>
+    <div class="filters" role="search">
       <input id="q" type="search" placeholder="Nom (FR ou EN), numéro ou talent" value="${esc(s.q)}" aria-label="Rechercher">
       <select id="type" aria-label="Type">${opt('', 'Tous les types', s.type)}${TYPES.map((t) => opt(t, t, s.type)).join('')}</select>
       <select id="gen" aria-label="Génération">${opt('', 'Toutes les générations', s.gen)}${GENERATIONS.map((g) => opt(String(g), `Génération ${g}`, s.gen)).join('')}</select>

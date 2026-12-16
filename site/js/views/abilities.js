@@ -17,7 +17,7 @@ export function render(el, ctx) { (ctx.route.id ? one : list)(el, ctx); }
 
 function list(el, { data, game }) {
   const s = (state[game.id] ??= { q: '' });
-  el.innerHTML = `<h1>Talents</h1><div class="filters"><input id="q" type="search" placeholder="Nom (FR ou EN) ou description" value="${esc(s.q)}" aria-label="Rechercher un talent"></div>
+  el.innerHTML = `<h1 class="page-title">Talents</h1><div class="filters" role="search"><input id="q" type="search" placeholder="Nom (FR ou EN) ou description" value="${esc(s.q)}" aria-label="Rechercher un talent"></div>
     <p class="muted" id="count"></p><ul class="abil" id="rows"></ul>`;
   const draw = () => {
     const q = norm(s.q);
