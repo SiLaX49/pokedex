@@ -1,0 +1,19 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+
+const FILE = 'site/data/bb2.json';
+test('contrat bb2.json', { skip: !existsSync(FILE) && 'bb2.json absent (lancer npm run build)' }, () => {
+  const d = JSON.parse(readFileSync(FILE, 'utf8'));
+  assert.equal(d.game.id, 'bb2');
+  assert.equal(d.pokemon.length, 1317);
+  const c = d.pokemon.find((p) => p.key === '6-0');
+  assert.equal(c.name, 'Dracaufeu');
+  assert.deepEqual(c.types, ['Feu', 'Vol']);
+  assert.equal(c.evolutions.at(-1).cond, 'N. 36');
+  assert.equal(d.moves[33].n, 'Charge');
+  assert.ok(d.pokemon.every((p) => p.icon === null || existsSync(`site/${p.icon}`)));
+  assert.equal(d.pokemon.find((p) => p.key === '3-2').name, 'Florizarre Gigamax');
+  assert.equal(d.pokemon.find((p) => p.key === '29-0').name, 'Nidoran♀');
+  assert.equal(d.abilities[65].n, 'Engrais');
+});

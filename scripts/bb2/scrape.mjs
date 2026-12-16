@@ -4,6 +4,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import * as cheerio from 'cheerio';
 import { parsePage } from './parse.mjs';
+import { fetchRetry } from '../lib/http.mjs';
 
 const BASE = 'https://pokemonboundlessblack2.com';
 const CACHE = '.cache/bb2';
@@ -15,7 +16,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function get(path, file) {
   if (file && existsSync(file)) return readFile(file, 'utf8');
   await sleep(300);
-  const res = await fetch(BASE + path);
+  const res = await fetchRetry(BASE + path);
   if (!res.ok) throw new Error(`HTTP ${res.status} ${path}`);
   const txt = await res.text();
   if (file) await writeFile(file, txt);
