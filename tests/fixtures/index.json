@@ -1,0 +1,173 @@
+[
+ {
+  "key": "1-0",
+  "n": "Bulbasaur",
+  "u": "/wiki/pokedex/bulbasaur/",
+  "d": 1,
+  "g": "Default",
+  "t": [
+   "Grass",
+   "Poison"
+  ],
+  "s": [
+   45,
+   49,
+   49,
+   65,
+   65,
+   45
+  ],
+  "ab": [
+   [
+    "Overgrow",
+    0
+   ],
+   [
+    "Chlorophyll",
+    1
+   ]
+  ],
+  "v": 318,
+  "i": "/wiki-art/a40f7439aa7c4016.png",
+  "w": 20,
+  "h": 17
+ },
+ {
+  "key": "3-0",
+  "n": "Venusaur",
+  "u": "/wiki/pokedex/venusaur/",
+  "d": 3,
+  "g": "Default",
+  "t": [
+   "Grass",
+   "Poison"
+  ],
+  "s": [
+   80,
+   82,
+   83,
+   100,
+   100,
+   80
+  ],
+  "ab": [
+   [
+    "Overgrow",
+    0
+   ],
+   [
+    "Chlorophyll",
+    1
+   ]
+  ],
+  "v": 525,
+  "i": "/wiki-art/3f3a98cfb71440c9.png",
+  "w": 27,
+  "h": 22
+ },
+ {
+  "key": "105-1",
+  "n": "Alolan Marowak",
+  "u": "/wiki/pokedex/marowak/alolan-marowak/",
+  "d": 105,
+  "g": "Regional",
+  "t": [
+   "Fire",
+   "Ghost"
+  ],
+  "s": [
+   60,
+   80,
+   110,
+   50,
+   80,
+   45
+  ],
+  "ab": [
+   [
+    "Cursed Body",
+    0
+   ],
+   [
+    "Lightningrod",
+    0
+   ],
+   [
+    "Rock Head",
+    1
+   ]
+  ],
+  "v": 425,
+  "i": "/wiki-art/a7d161bb15b7d869.png",
+  "w": 48,
+  "h": 46
+ },
+ {
+  "key": "127-0",
+  "n": "Pinsir",
+  "u": "/wiki/pokedex/pinsir/",
+  "d": 127,
+  "g": "Default",
+  "t": [
+   "Bug"
+  ],
+  "s": [
+   65,
+   125,
+   100,
+   55,
+   70,
+   85
+  ],
+  "ab": [
+   [
+    "Hyper Cutter",
+    0
+   ],
+   [
+    "Mold Breaker",
+    0
+   ],
+   [
+    "Moxie",
+    1
+   ]
+  ],
+  "v": 500,
+  "i": "/wiki-art/9e2b31db4f413204.png",
+  "w": 20,
+  "h": 20
+ },
+ {
+  "key": "150-0",
+  "n": "Mewtwo",
+  "u": "/wiki/pokedex/mewtwo/",
+  "d": 150,
+  "g": "Default",
+  "t": [
+   "Psychic"
+  ],
+  "s": [
+   106,
+   110,
+   90,
+   154,
+   90,
+   130
+  ],
+  "ab": [
+   [
+    "Pressure",
+    0
+   ],
+   [
+    "Unnerve",
+    1
+   ]
+  ],
+  "v": 680,
+  "i": "/wiki-art/11b650608f9ca617.png",
+  "w": 22,
+  "h": 20
+ }
+]
