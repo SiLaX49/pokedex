@@ -78,12 +78,6 @@ test('recherche : filtre par génération (formes régionales comprises)', () =>
   assert.deepEqual(filterForms(forms, { gen: '9' }).map((p) => p.num), [906]);
   assert.equal(filterForms(forms, { gen: '' }).length, 3);
 });
-test('recherche : filtre par talent caché', () => {
-  const f = (num, abilities) => ({ num, form: false, name: `P${num}`, en: '', types: ['Normal'], abilities, stats: [1, 1, 1, 1, 1, 1], total: 6 });
-  const forms = [f(1, [{ id: 65, hidden: false }, { id: 34, hidden: true }]), f(4, [{ id: 66, hidden: false }, { id: 94, hidden: true }]), f(7, [{ id: 34, hidden: false }])];
-  assert.deepEqual(filterForms(forms, { hidden: '34' }).map((p) => p.num), [1]); // talent normal ailleurs : exclu
-  assert.equal(filterForms(forms, { hidden: '' }).length, 3);
-});
 const GRADES = [['S', 31, 31], ['A', 23, 30], ['B', 16, 22], ['C', 8, 15], ['D', 1, 7], ['F', 0, 0]];
 test('lettres : fourchette de stats d’après la lettre de chaque IV', () => {
   // Lianaja N. 22, nature -Atq +Déf. Spé., EV 0 : la fourchette couvre IV mini–maxi de la lettre

@@ -21,7 +21,7 @@ export async function loadFlavor(table, idCol) {
   for (const [id, vg, lang, text] of rows) {
     if (lang !== FR) continue;
     const v = Number(vg), cur = best[id];
-    if (!cur || (cur.v !== 14 && (v === 14 || v > cur.v))) best[id] = { v, text: text.replace(/\s+/g, ' ').trim() };
+    if (!cur || (cur.v !== 14 && (v === 14 || v > cur.v))) best[id] = { v, text: text.replace(/\\[nf]|\s+/g, ' ').trim() };
   }
   return Object.fromEntries(Object.entries(best).map(([id, b]) => [id, b.text]));
 }

@@ -22,3 +22,8 @@ test('bb2.json : deux talents différents n’ont jamais le même nom', { skip: 
   const names = Object.values(d.abilities).map((a) => a.n);
   assert.deepEqual(names.filter((n, i) => names.indexOf(n) !== i), []);
 });
+test('bb2.json : aucune description ne contient de « \\n » ou de retour à la ligne parasite', { skip: !existsSync(FILE) && 'bb2.json absent' }, () => {
+  const d = JSON.parse(readFileSync(FILE, 'utf8'));
+  const bad = [...Object.values(d.abilities), ...Object.values(d.moves)].filter((x) => /\\[nf]|[\n\f­]/.test(x.d ?? '')).map((x) => x.n);
+  assert.deepEqual(bad, []);
+});
