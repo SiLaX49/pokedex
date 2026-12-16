@@ -1,0 +1,26 @@
+{
+  "name": "pokedex",
+  "version": "1.0.0",
+  "description": "Pokédex statique (GitHub Pages) pour les jeux Pokémon officiels et les fangames",
+  "scripts": {
+    "scrape": "node scripts/bb2/scrape.mjs",
+    "build": "node scripts/bb2/build.mjs",
+    "test": "node --test \"tests/*.test.mjs\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SiLaX49/pokedex.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/SiLaX49/pokedex/issues"
+  },
+  "homepage": "https://github.com/SiLaX49/pokedex#readme",
+  "devDependencies": {
+    "cheerio": "^1.2.0"
+  },
+  "type": "module",
+  "private": true
+}
