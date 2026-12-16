@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { calcStats, clampInputs, NATURES } from '../site/js/stats.js';
 import { effectiveness, weaknesses, TYPES } from '../site/js/types.js';
 import { parseRoute, href } from '../site/js/route.js';
-import { filterForms } from '../site/js/search.js';
+import { filterForms, generation, GENERATIONS } from '../site/js/search.js';
 import { esc, num } from '../site/js/util.js';
 
 const iv31 = Array(6).fill(31), ev0 = Array(6).fill(0);
@@ -66,4 +66,15 @@ test('recherche : « #25 » trouve le numéro', () => {
   const forms = [{ num: 25, name: 'Pikachu', en: 'Pikachu', types: ['Électrik'], abilities: [], stats: [35, 55, 40, 50, 50, 90], total: 320 }];
   assert.equal(filterForms(forms, { q: '#25' }).length, 1);
   assert.equal(filterForms(forms, { q: '#0025' }).length, 1);
+});
+test('génération d’après le numéro national', () => {
+  for (const [n, g] of [[1, 1], [151, 1], [152, 2], [251, 2], [252, 3], [386, 3], [387, 4], [493, 4], [494, 5], [649, 5], [650, 6], [721, 6], [722, 7], [809, 7], [810, 8], [905, 8], [906, 9], [1025, 9]]) assert.equal(generation(n), g, String(n));
+  assert.equal(GENERATIONS.length, 9);
+});
+test('recherche : filtre par génération (formes régionales comprises)', () => {
+  const f = (num, form = false) => ({ num, form, name: `P${num}`, en: '', types: ['Normal'], abilities: [], stats: [1, 1, 1, 1, 1, 1], total: 6 });
+  const forms = [f(25), f(152), f(19, true), f(906)];
+  assert.deepEqual(filterForms(forms, { gen: '1', showForms: true }).map((p) => p.num), [19, 25]);
+  assert.deepEqual(filterForms(forms, { gen: '9' }).map((p) => p.num), [906]);
+  assert.equal(filterForms(forms, { gen: '' }).length, 3);
 });
