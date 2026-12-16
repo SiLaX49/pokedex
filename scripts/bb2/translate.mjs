@@ -23,6 +23,9 @@ export function condition(en, ctx) {
   }).join(', ');
 }
 
+// étage à l'anglaise → français, même numéro que dans le jeu : « 1F » 1er étage, « 3F » 3e étage, « B2F » sous-sol 2
+export const floorFr = (f) => { const [, b, n] = f.match(/^(B?)(\d+)F$/); return b ? `sous-sol ${n}` : n === '1' ? '1er étage' : `${n}e étage`; };
+
 export function place(en, ctx) {
   const [base, suffix] = en.split(/: (.+)/);
   const johto = / \(Johto\)$/.test(base) ? ' (Johto)' : '';
@@ -30,7 +33,7 @@ export function place(en, ctx) {
   const floor = b.match(/ (B?\d+F)$/)?.[1];
   if (floor && !ctx.locations(b)) b = b.slice(0, -floor.length - 1);
   const official = ctx.locations(b) ?? (/^Route \d+$/.test(b) ? b : undefined);
-  const fr = ctx.t(b, official, `lieu : ${en}`) + (floor && b !== base.replace(/ \(Johto\)$/, '') ? ` ${floor}` : '') + johto;
+  const fr = ctx.t(b, official, `lieu : ${en}`) + (floor && b !== base.replace(/ \(Johto\)$/, '') ? `, ${floorFr(floor)}` : '') + johto;
   return suffix ? `${fr} : ${segments(suffix, ctx)}` : fr;
 }
 
@@ -40,18 +43,19 @@ export function segments(en, ctx) {
   return en.split(' · ').map((part) => part.split(' — ').map((s) => {
     let m;
     if ((m = s.match(/^Lv\.? ([\d–-]+)$/))) return `N. ${m[1]}`;
-    if (/^\d+%$/.test(s) || /^B?\d+F$/.test(s)) return s;
+    if (/^\d+%$/.test(s)) return s;
+    if (/^B?\d+F$/.test(s)) return floorFr(s);
     if ((m = s.match(/^(\d+) badges?$/))) return s;
     return ctx.t(s, official(s, ctx), en);
   }).join(' — ')).join(' · ');
 }
 
-// nom officiel d'un lieu ou d'un objet cité tel quel (étage final conservé : « Grotte Électrolithe B2F »)
+// nom officiel d'un lieu ou d'un objet cité tel quel (étage final traduit : « Grotte Électrolithe, sous-sol 2 »)
 function official(text, ctx) {
   const dot = text.endsWith('.') ? '.' : ''; // la recherche ignore la ponctuation : on remet le point final
   const s = dot ? text.slice(0, -1) : text;
   const floor = s.match(/^(.+) (B?\d+F)$/);
-  const fr = ctx.locations(s) ?? ctx.items(s) ?? (floor && ctx.locations(floor[1]) ? `${ctx.locations(floor[1])} ${floor[2]}` : undefined);
+  const fr = ctx.locations(s) ?? ctx.items(s) ?? (floor && ctx.locations(floor[1]) ? `${ctx.locations(floor[1])}, ${floorFr(floor[2])}` : undefined);
   return fr && fr + dot;
 }
 

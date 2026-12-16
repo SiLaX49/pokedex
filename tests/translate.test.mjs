@@ -50,7 +50,10 @@ test('manquant collecté', () => {
 });
 test('segments : lieux et objets officiels reconnus', () => {
   assert.equal(segments('Bell Tower · Johto', { ...ctx, t: createTranslator({ Johto: 'Johto' }).t }), 'Tour Carillon · Johto');
-  assert.equal(segments('Chargestone Cave B2F', ctx), 'Grotte Électrolithe B2F');
+  assert.equal(segments('Chargestone Cave B2F', ctx), 'Grotte Électrolithe, sous-sol 2');
+  assert.equal(segments('2F', ctx), '2e étage');
+  assert.equal(segments('1F', ctx), '1er étage');
+  assert.equal(segments('B1F', ctx), 'sous-sol 1');
 });
 test('le nom officiel gagne sur une entrée homonyme du dictionnaire', () => {
   const x = createTranslator({ Grass: 'Hautes herbes', '!Sprout Tower': 'Tour Chétiflor' });
@@ -71,4 +74,8 @@ test('learnAt : précisions des listes d’attaques traduites', () => {
   assert.equal(learnAt('relearn', 'Alolan Rattata · Lv. 1', { ...c, forms: (en) => ({ 'Alolan Rattata': 'Rattata d’Alola' })[en] }), 'Rattata d’Alola · N. 1');
   assert.equal(learnAt('egg', null, c), null);
   assert.equal(x.missing.size, 0);
+});
+test('place : étage en français', () => {
+  assert.equal(place('Celestial Tower: 3F', ctx), 'Tour des Cieux : 3e étage');
+  assert.equal(place('Ice Path B3F', ctx), 'Route de Glace, sous-sol 3');
 });
