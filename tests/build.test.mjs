@@ -17,3 +17,8 @@ test('contrat bb2.json', { skip: !existsSync(FILE) && 'bb2.json absent (lancer n
   assert.equal(d.pokemon.find((p) => p.key === '29-0').name, 'Nidoran♀');
   assert.equal(d.abilities[65].n, 'Engrais');
 });
+test('bb2.json : deux talents différents n’ont jamais le même nom', { skip: !existsSync('site/data/bb2.json') && 'bb2.json absent' }, () => {
+  const d = JSON.parse(readFileSync('site/data/bb2.json', 'utf8'));
+  const names = Object.values(d.abilities).map((a) => a.n);
+  assert.deepEqual(names.filter((n, i) => names.indexOf(n) !== i), []);
+});

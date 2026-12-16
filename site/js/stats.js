@@ -16,10 +16,13 @@ const clamp = (v, min, max, def) => {
   return v === '' || v == null || Number.isNaN(n) ? def : Math.min(max, Math.max(min, n));
 };
 
-export function clampInputs({ level, ivs, evs }) {
+// edited : indice du champ EV qui vient d'être modifié, rogné en premier si le total dépasse 510
+export function clampInputs({ level, ivs, evs }, edited = null) {
   const out = { level: clamp(level, 1, 100, DEFAULTS.level), ivs: ivs.map((v) => clamp(v, 0, 31, DEFAULTS.iv)), evs: evs.map((v) => clamp(v, 0, 252, DEFAULTS.ev)) };
   let excess = out.evs.reduce((a, b) => a + b, 0) - 510;
-  for (let i = 5; excess > 0 && i >= 0; i--) { const cut = Math.min(out.evs[i], excess); out.evs[i] -= cut; excess -= cut; }
+  const order = [5, 4, 3, 2, 1, 0].filter((i) => i !== edited);
+  if (edited != null) order.unshift(edited);
+  for (const i of order) { if (excess <= 0) break; const cut = Math.min(out.evs[i], excess); out.evs[i] -= cut; excess -= cut; }
   return out;
 }
 

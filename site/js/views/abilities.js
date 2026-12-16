@@ -31,7 +31,7 @@ function list(el, { data, game }) {
 
 function one(el, { data, game, route }) {
   const a = data.abilities[route.id];
-  if (!a) { el.innerHTML = `<p>Talent introuvable. <a href="${href(game.id, 'abilities')}">Tous les talents</a></p>`; return; }
+  if (!a) { location.replace(href(game.id, 'abilities')); return; } // adresse inconnue : retour à la liste
   document.title = `${a.n} — ${game.name}`;
   const rows = index(data)[route.id] ?? [];
   const group = (hidden) => rows.filter(([, h]) => h === hidden).map(([p]) => `<li><a href="${href(game.id, 'pokemon', p.key)}">${esc(p.name)}</a></li>`).join('');

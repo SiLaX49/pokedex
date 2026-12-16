@@ -9,20 +9,25 @@ const STORE = 'pokedex.game';
 const VIEWS = { list, pokemon, moves, move: moves, abilities, ability: abilities };
 const TAB = { list: 'list', pokemon: 'list', moves: 'moves', move: 'moves', abilities: 'abilities', ability: 'abilities' };
 const app = document.getElementById('app');
-const games = await (await fetch('data/games.json')).json();
+const getJson = (url) => fetch(url).then((r) => { if (!r.ok) throw new Error(`${url} : ${r.status}`); return r.json(); });
+const games = await getJson('data/games.json').catch(() => null);
+if (!games) { app.innerHTML = '<p>Impossible de charger la liste des jeux. Rechargez la page.</p>'; throw new Error('games.json'); }
 const ids = games.map((g) => g.id);
 const loaded = {};
-const loadGame = (g) => (loaded[g.id] ??= fetch(g.data).then((r) => r.json()));
+// un échec n'est pas gardé en mémoire : la visite suivante réessaie
+const loadGame = (g) => (loaded[g.id] ??= getJson(g.data).catch((e) => { delete loaded[g.id]; throw e; }));
+// stockage local bloqué (navigation privée stricte) : le site marche sans mémoriser le jeu
+const store = { get: () => { try { return localStorage.getItem(STORE); } catch { return null; } }, set: (v) => { try { localStorage.setItem(STORE, v); } catch { /* ignoré */ } } };
 
 const select = document.getElementById('game');
 select.innerHTML = games.map((g) => `<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('');
 select.onchange = () => { location.hash = href(select.value, 'list'); };
 
 export async function render() {
-  if (!location.hash && ids.includes(localStorage.getItem(STORE))) { location.replace(href(localStorage.getItem(STORE), 'list')); return; }
+  if (!location.hash && ids.includes(store.get())) { location.replace(href(store.get(), 'list')); return; }
   const route = parseRoute(location.hash, ids);
   const game = games.find((g) => g.id === route.game);
-  localStorage.setItem(STORE, game.id);
+  store.set(game.id);
   select.value = game.id;
   document.getElementById('brand').href = href(game.id, 'list');
   for (const a of document.querySelectorAll('.tabs-main a')) {

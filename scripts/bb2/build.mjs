@@ -71,7 +71,9 @@ for (const [id, m] of Object.entries(raw.moves)) {
 for (const [i, p] of raw.pokemon.entries()) {
   for (const a of p.abilities) {
     const fr = abilityNames.byId[a.id]?.fr;
-    out.abilities[a.id] ??= { n: t(a.name, fr, 'talent'), en: a.name,
+    // « As One (Chilling Neigh) » : même nom officiel pour deux talents, on précise la variante (« Osmose Équine (Blanche Ruade) »)
+    const variant = fr && a.name.match(/\((.+)\)$/)?.[1];
+    out.abilities[a.id] ??= { n: t(a.name, fr, 'talent') + (variant ? ` (${abilityNames.fr(variant) ?? t(variant, undefined, 'talent')})` : ''), en: a.name,
       d: abilityFlavor[a.id] ?? t(a.desc, undefined, `description du talent ${a.name}`), custom: !fr };
   }
   const off = official.pokemonByIdentifier[identifierByKey[p.key]];

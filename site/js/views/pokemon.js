@@ -12,7 +12,7 @@ const calc = { level: DEFAULTS.level, nature: DEFAULTS.nature, ivs: Array(6).fil
 
 export function render(el, { data, game, route }) {
   const p = data.pokemon.find((x) => x.key === route.id);
-  if (!p) { el.innerHTML = `<p>Pokémon introuvable. <a href="${href(game.id, 'list')}">Retour à la liste</a></p>`; return; }
+  if (!p) { location.replace(href(game.id, 'list')); return; } // adresse inconnue : retour à la liste
   document.title = `${p.name} — ${game.name}`;
   const link = (key, name) => (key ? `<a href="${href(game.id, 'pokemon', key)}">${esc(name)}</a>` : esc(name));
   const abilityLink = (id) => `<a href="${href(game.id, 'ability', id)}">${esc(data.abilities[id]?.n ?? id)}</a>`;
@@ -33,13 +33,13 @@ export function render(el, { data, game, route }) {
         ${p.shiny ? '<button id="shiny" type="button" aria-pressed="false">Chromatique</button>' : ''}</div>
       <div><small>${num(p.num)} · ${esc(p.en)}</small><h1>${esc(p.name)}</h1>
         <div>${p.types.map(typeBadge).join('')}</div>
-        ${p.height != null ? `<p class="muted">Taille ${String(p.height).replace('.', ',')} m · Poids ${String(p.weight).replace('.', ',')} kg</p>` : ''}
+        ${p.height != null ? `<p class="muted">Taille ${esc(String(p.height).replace('.', ','))} m · Poids ${esc(String(p.weight).replace('.', ','))} kg</p>` : ''}
         ${p.custom ? '<p><span class="tag custom">Propre à ce jeu</span></p>' : ''}
         ${p.changes.length ? `<div class="changed"><strong>Modifié dans ce jeu</strong><ul>${p.changes.map(showChange).join('')}</ul></div>` : ''}</div>
     </section>
     <div class="cols">
-      <section class="panel"><h2>Stats de base <small>Total ${p.total}</small></h2>
-        <dl class="stats">${p.stats.map((v, i) => `<dt>${STAT_NAMES[i]}</dt><dd><b>${v}</b><i style="width:${Math.min(100, v / 2.55)}%"></i></dd>`).join('')}</dl></section>
+      <section class="panel"><h2>Stats de base <small>Total ${esc(p.total)}</small></h2>
+        <dl class="stats">${p.stats.map((v, i) => `<dt>${STAT_NAMES[i]}</dt><dd><b>${esc(v)}</b><i style="width:${Math.min(100, Number(v) / 2.55) || 0}%"></i></dd>`).join('')}</dl></section>
       <section class="panel"><h2>Talents</h2>${p.abilities.length ? p.abilities.map((a) =>
         `<p>${abilityLink(a.id)}${a.hidden ? ' <small class="tag">caché</small>' : ''}<br><span class="muted">${esc(data.abilities[a.id]?.d)}</span></p>`).join('') : NONE}</section>
     </div>
@@ -60,23 +60,23 @@ export function render(el, { data, game, route }) {
       <dl class="weak">${WEAK.filter(([k]) => weak[k].length).map(([k, label]) => `<dt>${label}</dt><dd>${weak[k].map(typeBadge).join('')}</dd>`).join('')}</dl></section>
     <section class="panel"><h2>Où le trouver</h2>
       ${p.encounters.length ? `<ul class="enc">${p.encounters.map((e) => `<li><strong>${esc(e.loc)}</strong> <span class="muted">${esc(e.det)}</span>
-        <span>${esc(e.rate)}${e.lv ? ` · ${esc(e.lv)}` : ''}</span>${e.story ? `<br><small class="muted">${esc(e.story)}</small>` : ''}</li>`).join('')}</ul>` : '<p class="muted">Aucune rencontre sauvage documentée.</p>'}
+        <span>${esc(e.rate)}${e.lv ? ` · ${esc(e.lv)}` : ''}</span>${e.story ? `<br><small class="muted">${esc(e.story)}</small>` : ''}</li>`).join('')}</ul>` : (p.special.length ? '' : NONE)}
       ${p.special.length ? `<details><summary>Rencontres spéciales (${p.special.length})</summary>${p.special.map((s) => `<div class="special"><strong>${esc(s.title)}</strong>
         <dl>${s.facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>`).join('')}</details>` : ''}</section>
-    <section class="panel"><h2>Évolutions</h2>${p.evolutions.length ? edges(p.evolutions) : '<p class="muted">N\'évolue pas.</p>'}
+    <section class="panel"><h2>Évolutions</h2>${p.evolutions.length ? edges(p.evolutions) : '<p class="muted">Aucune évolution indiquée.</p>'}
       ${p.transformations.length ? `<h3>Méga-Évolution / Gigamax</h3>${edges(p.transformations)}` : ''}</section>
     <section class="panel"><h2>Attaques</h2>${learn.length ? `
-      <div class="tabs" role="tablist">${learn.map(([k, rows]) => `<button role="tab" type="button" data-k="${k}">${METHODS[k]?.[0] ?? esc(k)} (${rows.length})</button>`).join('')}</div>
+      <div class="tabs" role="tablist">${learn.map(([k, rows]) => `<button role="tab" type="button" data-k="${esc(k)}">${METHODS[k]?.[0] ?? esc(k)} (${rows.length})</button>`).join('')}</div>
       <div id="moves"></div>` : NONE}</section>`;
 
   // calculateur
-  const read = () => {
-    const v = clampInputs({ level: el.querySelector('#c-level').value, ivs: [...el.querySelectorAll('[data-iv]')].map((i) => i.value), evs: [...el.querySelectorAll('[data-ev]')].map((i) => i.value) });
+  const read = (edited) => {
+    const v = clampInputs({ level: el.querySelector('#c-level').value, ivs: [...el.querySelectorAll('[data-iv]')].map((i) => i.value), evs: [...el.querySelectorAll('[data-ev]')].map((i) => i.value) }, edited);
     Object.assign(calc, v, { nature: el.querySelector('#c-nature').value });
     return calc;
   };
-  const update = (fix) => {
-    const c = read();
+  const update = (fix, edited) => {
+    const c = read(edited);
     if (fix) { // remet dans les champs les valeurs ramenées dans les bornes
       el.querySelector('#c-level').value = c.level;
       el.querySelectorAll('[data-iv]').forEach((i, k) => { i.value = c.ivs[k]; });
@@ -95,7 +95,7 @@ export function render(el, { data, game, route }) {
     }
     el.querySelector('#ev-total').textContent = `Total EV : ${c.evs.reduce((a, b) => a + b, 0)} / 510. Lignes N. 50 et N. 100 : minimum (IV 0, EV 0, nature défavorable) – maximum (IV 31, EV 252, nature favorable).`;
   };
-  el.querySelectorAll('.calc-in input, .calc-in select, .calc input').forEach((i) => { i.oninput = () => update(false); i.onchange = () => update(true); });
+  el.querySelectorAll('.calc-in input, .calc-in select, .calc input').forEach((i) => { i.oninput = () => update(false); i.onchange = () => update(true, i.dataset.ev != null ? Number(i.dataset.ev) : null); });
   update(false);
 
   const sh = el.querySelector('#shiny');

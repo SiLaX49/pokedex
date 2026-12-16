@@ -44,7 +44,7 @@ function list(el, { data, game }) {
 
 function one(el, { data, game, route }) {
   const m = data.moves[route.id];
-  if (!m) { el.innerHTML = `<p>Attaque introuvable. <a href="${href(game.id, 'moves')}">Toutes les attaques</a></p>`; return; }
+  if (!m) { location.replace(href(game.id, 'moves')); return; } // adresse inconnue : retour à la liste
   document.title = `${m.n} — ${game.name}`;
   const by = {};
   for (const [p, method, at] of index(data)[route.id] ?? []) (by[method] ??= []).push([p, at]);

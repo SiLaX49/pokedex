@@ -59,3 +59,11 @@ test('route : hash mal encodé → liste du jeu par défaut', () => {
   assert.deepEqual(parseRoute('#/%E0', ['bb2']), { game: 'bb2', view: 'list', id: null });
   assert.deepEqual(parseRoute('#/bb2/p/%', ['bb2']), { game: 'bb2', view: 'list', id: null });
 });
+test('bornes : le total EV > 510 est rogné sur le champ modifié', () => {
+  assert.deepEqual(clampInputs({ level: 50, ivs: [31, 31, 31, 31, 31, 31], evs: [252, 252, 0, 0, 0, 252] }, 0).evs, [6, 252, 0, 0, 0, 252]);
+});
+test('recherche : « #25 » trouve le numéro', () => {
+  const forms = [{ num: 25, name: 'Pikachu', en: 'Pikachu', types: ['Électrik'], abilities: [], stats: [35, 55, 40, 50, 50, 90], total: 320 }];
+  assert.equal(filterForms(forms, { q: '#25' }).length, 1);
+  assert.equal(filterForms(forms, { q: '#0025' }).length, 1);
+});
