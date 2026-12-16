@@ -1,0 +1,57 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { calcStats, clampInputs, NATURES } from '../site/js/stats.js';
+import { effectiveness, weaknesses, TYPES } from '../site/js/types.js';
+import { parseRoute, href } from '../site/js/route.js';
+import { filterForms } from '../site/js/search.js';
+import { esc, num } from '../site/js/util.js';
+
+const iv31 = Array(6).fill(31), ev0 = Array(6).fill(0);
+test('stats Dracaufeu', () => {
+  const base = [78, 84, 78, 109, 85, 100];
+  assert.deepEqual(calcStats(base, { level: 50, nature: 'Hardi', ivs: iv31, evs: ev0 }, 6), [153, 104, 98, 129, 105, 120]);
+  assert.equal(calcStats(base, { level: 100, nature: 'Hardi', ivs: iv31, evs: ev0 }, 6)[0], 297);
+  assert.equal(calcStats(base, { level: 50, nature: 'Rigide', ivs: iv31, evs: ev0 }, 6)[1], 114);
+  assert.equal(calcStats(base, { level: 50, nature: 'Rigide', ivs: iv31, evs: ev0 }, 6)[3], 116);
+  assert.equal(calcStats([1, 90, 45, 30, 30, 40], { level: 50, nature: 'Hardi', ivs: iv31, evs: ev0 }, 292)[0], 1);
+});
+test('25 natures', () => assert.equal(NATURES.length, 25));
+test('bornes', () => assert.deepEqual(clampInputs({ level: 0, ivs: [40, 31, 31, 31, 31, NaN], evs: [252, 252, 252, 0, 0, 0] }),
+  { level: 1, ivs: [31, 31, 31, 31, 31, 31], evs: [252, 252, 6, 0, 0, 0] }));
+test('bornes : EV > 252 et niveau vide', () => assert.deepEqual(clampInputs({ level: '', ivs: iv31, evs: [300, -5, 0, 0, 0, 0] }),
+  { level: 50, ivs: iv31, evs: [252, 0, 0, 0, 0, 0] }));
+test('types', () => {
+  assert.equal(TYPES.length, 18);
+  assert.equal(effectiveness('Roche', ['Feu', 'Vol']), 4);
+  assert.equal(effectiveness('Sol', ['Feu', 'Vol']), 0);
+  assert.equal(effectiveness('Dragon', ['Fée']), 0);
+  assert.deepEqual(weaknesses(['Feu', 'Vol'])['4'], ['Roche']);
+  assert.deepEqual(weaknesses(['Feu', 'Vol'])['0'], ['Sol']);
+});
+test('adresses', () => {
+  assert.deepEqual(parseRoute('#/bb2/p/6-1', ['bb2']), { game: 'bb2', view: 'pokemon', id: '6-1' });
+  assert.deepEqual(parseRoute('#/bb2/attaques/33', ['bb2']), { game: 'bb2', view: 'move', id: '33' });
+  assert.deepEqual(parseRoute('#/bb2/talents', ['bb2']), { game: 'bb2', view: 'abilities', id: null });
+  assert.deepEqual(parseRoute('#/zz', ['bb2']), { game: 'bb2', view: 'list', id: null });
+  assert.deepEqual(parseRoute('#/bb2/nimporte', ['bb2']), { game: 'bb2', view: 'list', id: null });
+  assert.deepEqual(parseRoute('', ['bb2']), { game: 'bb2', view: 'list', id: null });
+  assert.equal(href('bb2', 'pokemon', '6-1'), '#/bb2/p/6-1');
+  assert.equal(href('bb2', 'list'), '#/bb2');
+});
+test('recherche', () => {
+  const forms = [{ num: 145, name: 'Électhor', en: 'Zapdos', types: ['Électrik', 'Vol'], abilities: [{ id: 46 }], form: false, stats: [90, 90, 85, 125, 90, 100], total: 580 },
+    { num: 122, name: 'M. Mime', en: 'Mr. Mime', types: ['Psy', 'Fée'], abilities: [], form: false, stats: [40, 45, 65, 100, 120, 90], total: 460 },
+    { num: 145, name: 'Électhor de Galar', en: 'Galarian Zapdos', types: ['Combat', 'Vol'], abilities: [], form: true, stats: [90, 125, 90, 85, 90, 100], total: 580 }];
+  const abilities = { 46: { n: 'Pression', en: 'Pressure' } };
+  for (const q of ['electhor', 'ÉLECTHOR', 'zapdos', '145', 'pression']) assert.equal(filterForms(forms, { q }, abilities)[0]?.num, 145, q);
+  assert.equal(filterForms(forms, { q: 'm. mime' }, abilities)[0].num, 122);
+  assert.equal(filterForms(forms, {}, abilities).length, 2);
+  assert.equal(filterForms(forms, { showForms: true }, abilities).length, 3);
+  assert.equal(filterForms(forms, { type: 'Psy' }, abilities)[0].num, 122);
+  assert.equal(filterForms(forms, { sort: 'spa', order: 'desc' }, abilities)[0].num, 145);
+  assert.equal(filterForms(forms, { sort: 'name' }, abilities)[0].num, 145);
+});
+test('util', () => {
+  assert.equal(esc('<a href="x">'), '&lt;a href=&quot;x&quot;&gt;');
+  assert.equal(num(6), '#0006');
+});
