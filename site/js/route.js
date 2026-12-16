@@ -3,7 +3,9 @@ const VIEWS = { p: ['pokemon', 'pokemon'], attaques: ['moves', 'move'], talents:
 const SEGMENT = { pokemon: 'p', moves: 'attaques', move: 'attaques', abilities: 'talents', ability: 'talents' };
 
 export function parseRoute(hash, games) {
-  const [game, section, id] = decodeURIComponent(hash ?? '').replace(/^#\/?/, '').split('/');
+  let decoded;
+  try { decoded = decodeURIComponent(hash ?? ''); } catch { decoded = ''; } // hash mal encodé (#/%E0) : liste par défaut
+  const [game, section, id] = decoded.replace(/^#\/?/, '').split('/');
   const fallback = { game: games[0], view: 'list', id: null };
   if (!games.includes(game)) return fallback;
   if (!section) return { game, view: 'list', id: null };

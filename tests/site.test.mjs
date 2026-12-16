@@ -55,3 +55,7 @@ test('util', () => {
   assert.equal(esc('<a href="x">'), '&lt;a href=&quot;x&quot;&gt;');
   assert.equal(num(6), '#0006');
 });
+test('route : hash mal encodé → liste du jeu par défaut', () => {
+  assert.deepEqual(parseRoute('#/%E0', ['bb2']), { game: 'bb2', view: 'list', id: null });
+  assert.deepEqual(parseRoute('#/bb2/p/%', ['bb2']), { game: 'bb2', view: 'list', id: null });
+});

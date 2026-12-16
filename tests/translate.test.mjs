@@ -2,12 +2,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createTranslator } from '../scripts/lib/i18n.mjs';
 import { formName, pokeapiIdentifier } from '../scripts/lib/forms.mjs';
-import { condition, place, segments } from '../scripts/bb2/translate.mjs';
+import { condition, place, segments, learnAt } from '../scripts/bb2/translate.mjs';
 import { loadNames } from '../scripts/lib/pokeapi.mjs';
 
 const t = createTranslator({ 'Hidden Grotto': 'Trouée Cachée', 'Pre-game': 'Avant la Ligue', 'after Clay': 'après Bardane', 'Mistralton City.': 'Parsemille.', 'Rock Star': 'Rockeur', cave: 'grotte' });
 const [items, moves, types, locations] = await Promise.all(['item_names', 'move_names', 'type_names', 'location_names'].map(loadNames));
+const species = await loadNames('pokemon_species_names');
 const ctx = { t: t.t, items: items.fr, moves: moves.fr, types: types.fr, locations: locations.fr };
+ctx.species = species.fr;
 
 test('formes', () => {
   assert.equal(formName('Mega Charizard X', 'Dracaufeu', 'Charizard', t.t), 'Méga-Dracaufeu X');
@@ -55,4 +57,18 @@ test('le nom officiel gagne sur une entrée homonyme du dictionnaire', () => {
   assert.equal(x.t('Grass', 'Plante'), 'Plante');
   assert.equal(x.t('Grass'), 'Hautes herbes');
   assert.equal(x.t('Sprout Tower', 'Tour CHETIFLOR'), 'Tour Chétiflor');
+});
+test('learnAt : précisions des listes d’attaques traduites', () => {
+  const x = createTranslator({ 'On evolution': 'À l’évolution', PWT: 'PWT' });
+  const c = { ...ctx, t: x.t };
+  assert.equal(learnAt('lv', '16', c), '16');
+  assert.equal(learnAt('lv', 'On evolution', c), 'À l’évolution');
+  assert.equal(learnAt('tm', 'TM06', c), 'CT06');
+  assert.equal(learnAt('tm', 'HM03', c), 'CS03');
+  assert.equal(learnAt('tutor', 'PWT, Blackthorn City', c), 'PWT, Ebènelle');
+  assert.equal(learnAt('relearn', 'Bulbasaur · Lv. 27', c), 'Bulbizarre · N. 27');
+  assert.equal(learnAt('relearn', 'Mr. Mime · Lv. 5', c), 'M. Mime · N. 5');
+  assert.equal(learnAt('relearn', 'Alolan Rattata · Lv. 1', { ...c, forms: (en) => ({ 'Alolan Rattata': 'Rattata d’Alola' })[en] }), 'Rattata d’Alola · N. 1');
+  assert.equal(learnAt('egg', null, c), null);
+  assert.equal(x.missing.size, 0);
 });

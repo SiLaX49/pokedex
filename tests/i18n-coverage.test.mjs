@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 
 const FILE = 'site/data/bb2.json';
-const EN = /\b(the|after|before|with|holding|knowing|when|from|once|defeated|fled|night|day|friendship|trade|grass|fishing|surfing|reveal|requirement|location)\b/i;
+const EN = /\b(city|town|lv|evolution|the|after|before|with|holding|knowing|when|from|once|defeated|fled|night|day|friendship|trade|grass|fishing|surfing|reveal|requirement|location)\b/i;
 const SKIP = ['en', 'icon', 'sprite', 'shiny', 'source', 'key', 'fromKey', 'toKey', 'fetchedAt'];
 
 test('aucun mot anglais dans les textes affichés', { skip: !existsSync(FILE) && 'bb2.json absent' }, () => {

@@ -7,7 +7,7 @@ import { loadNames, loadFlavor, loadOfficial } from '../lib/pokeapi.mjs';
 import { createTranslator } from '../lib/i18n.mjs';
 import { formName, pokeapiIdentifier } from '../lib/forms.mjs';
 import { diffForm, diffMove } from '../lib/diff.mjs';
-import { condition, place, segments } from './translate.mjs';
+import { condition, place, segments, learnAt } from './translate.mjs';
 import { fetchRetry } from '../lib/http.mjs';
 
 const MAX_GZIP = 3 * 1024 * 1024;
@@ -22,7 +22,7 @@ const [abilityFlavor, moveFlavor, official] = await Promise.all([
 
 const { t, missing } = createTranslator(dict);
 // les corrections « !<lieu> » du dictionnaire s'appliquent aussi aux lieux cités dans les textes libres
-const ctx = { t, items: items.fr, moves: moveNames.fr, types: types.fr, locations: (en) => dict[`!${en}`] ?? locations.fr(en) };
+const ctx = { t, species: species.fr, forms: (en) => frByEn[en], items: items.fr, moves: moveNames.fr, types: types.fr, locations: (en) => dict[`!${en}`] ?? locations.fr(en) };
 const type = (en) => t(en, types.fr(en), 'type');
 const seg = (s) => segments(s, ctx);
 
@@ -44,11 +44,11 @@ async function image(path) {
 }
 
 // noms et clés de chaque forme, pour les liens d'évolution
-const nameByUrl = {}, keyByUrl = {}, identifierByKey = {};
+const frByEn = {}, nameByUrl = {}, keyByUrl = {}, identifierByKey = {};
 for (const p of raw.pokemon) {
   const sp = species.byId[p.national] ?? {};
   const isDefault = p.group === 'Default';
-  nameByUrl[p.url] = isDefault ? t(p.name, sp.fr, p.key) : formName(p.name, sp.fr ?? p.name, sp.en ?? p.name, t);
+  frByEn[p.name] = nameByUrl[p.url] = isDefault ? t(p.name, sp.fr, p.key) : formName(p.name, sp.fr ?? p.name, sp.en ?? p.name, t);
   keyByUrl[p.url] = p.key;
   identifierByKey[p.key] = pokeapiIdentifier(p.name, official.speciesIdentifier[p.national] ?? '', isDefault);
 }
@@ -57,7 +57,6 @@ const edge = (e) => ({
   to: nameByUrl[e.toUrl] ?? t(e.to, undefined, 'évolution'), toKey: keyByUrl[e.toUrl] ?? null,
   cond: condition(e.condition, ctx), find: e.find.map(seg),
 });
-const machine = (s) => s?.replace(/^TM/, 'CT').replace(/^HM/, 'CS') ?? null;
 
 const out = { game: { id: 'bb2', name: 'Pokémon Boundless Black 2', source: raw.source, fetchedAt: raw.fetchedAt }, pokemon: [], moves: {}, abilities: {} };
 
@@ -86,7 +85,7 @@ for (const [i, p] of raw.pokemon.entries()) {
     encounters: p.encounters.map((e) => ({ loc: place(e.location, ctx), det: seg(e.detail), rate: seg(e.rate), lv: seg(e.level), story: e.story ? seg(e.story) : null })),
     special: p.special.map((s) => ({ title: seg(s.title), facts: s.facts.map(([k, v]) => [t(k, undefined, 'champ'), seg(v)]) })),
     evolutions: p.evolutions.map(edge), transformations: p.transformations.map(edge),
-    learnset: Object.fromEntries(Object.entries(p.learnset).map(([k, rows]) => [k, rows.map((r) => [r.move, k === 'tm' ? machine(r.at) : r.at])])),
+    learnset: Object.fromEntries(Object.entries(p.learnset).map(([k, rows]) => [k, rows.map((r) => [r.move, learnAt(k, r.at, ctx)])])),
   };
   form.changes = diffForm({ stats: p.stats, types: form.types, abilities: p.abilities.map((a) => a.id) }, off);
   out.pokemon.push(form);

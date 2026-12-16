@@ -54,3 +54,13 @@ function official(text, ctx) {
   const fr = ctx.locations(s) ?? ctx.items(s) ?? (floor && ctx.locations(floor[1]) ? `${ctx.locations(floor[1])} ${floor[2]}` : undefined);
   return fr && fr + dot;
 }
+
+// précision d'une ligne de liste d'attaques : « 16 », « On evolution », « TM06 », « PWT, Blackthorn City », « Bulbasaur · Lv. 27 »
+export function learnAt(method, at, ctx) {
+  if (at == null || /^\d+$/.test(at)) return at;
+  if (method === 'tm') return at.replace(/^TM/, 'CT').replace(/^HM/, 'CS');
+  if (method === 'tutor') return at.split(', ').map((s) => place(s, ctx)).join(', ');
+  const relearn = at.match(/^(.+) · Lv\. (\d+)$/);
+  if (relearn) return `${ctx.species(relearn[1]) ?? ctx.forms?.(relearn[1]) ?? ctx.t(relearn[1])} · N. ${relearn[2]}`;
+  return ctx.t(at, undefined, `attaque (${method})`);
+}
