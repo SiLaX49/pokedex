@@ -25,7 +25,7 @@ export function render(el, { data, game }) {
     const rows = filterForms(data.pokemon, s, data.abilities);
     el.querySelector('#count').textContent = `${rows.length} Pokémon`;
     el.querySelector('#grid').innerHTML = rows.map((p) => `
-      <li><a href="${href(game.id, 'pokemon', p.key)}" class="card">
+      <li><a href="${href(game.id, 'pokemon', p.key)}" class="card" data-key="${esc(p.key)}">
         ${p.icon ? `<img src="${esc(p.icon)}" alt="" loading="lazy" class="pixel">` : '<span class="noimg"></span>'}
         <small>${num(p.num)}</small><strong>${esc(p.name)}</strong>
         <span>${p.types.map(typeBadge).join('')}</span></a></li>`).join('');
@@ -36,5 +36,9 @@ export function render(el, { data, game }) {
   el.querySelector('#sort').onchange = (e) => { s.sort = e.target.value; grid(); };
   el.querySelector('#order').onchange = (e) => { s.order = e.target.value; grid(); };
   el.querySelector('#forms').onchange = (e) => { s.showForms = e.target.checked; grid(); };
+  // retour depuis une fiche : on revient au dernier Pokémon ouvert plutôt qu'en haut de la liste
+  el.querySelector('#grid').onclick = (e) => { const a = e.target.closest('a.card'); if (a) s.last = a.dataset.key; };
   grid();
+  const last = s.last && [...el.querySelectorAll('a.card')].find((a) => a.dataset.key === s.last);
+  if (last) { last.scrollIntoView({ block: 'center' }); last.focus({ preventScroll: true }); } else window.scrollTo(0, 0);
 }
