@@ -18,7 +18,14 @@ export function diffForm(game, official) {
 
 export function diffMove(game, official) {
   if (!official) return [];
+  // PokéAPI met 0 ou 1 pour « sans objet » ; une attaque de statut sans précision affichée en jeu n'est pas un écart
+  const off = (field) => {
+    const v = val(official[field]);
+    if ((field === 'p' || field === 'a') && (v === 0 || v === 1)) return null;
+    if (field === 'a' && game.c === 'Statut' && val(game.a) === null) return null;
+    return v;
+  };
   return ['p', 'a', 'pp', 't', 'c']
-    .map((field) => ({ field, game: val(game[field]), official: val(official[field]) }))
+    .map((field) => ({ field, game: val(game[field]), official: off(field) }))
     .filter((c) => c.game !== c.official);
 }

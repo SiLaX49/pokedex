@@ -15,6 +15,8 @@ test('formes', () => {
   assert.equal(formName('Pikachu Rock Star', 'Pikachu', 'Pikachu', t.t), 'Pikachu (Rockeur)');
   assert.equal(formName('Paldean Tauros (Aqua Breed)', 'Tauros', 'Tauros', t.t), 'Tauros de Paldea (race Aquatique)');
   assert.equal(formName('Charizard', 'Dracaufeu', 'Charizard', t.t), 'Dracaufeu');
+  assert.equal(formName('Paldean Wooper', 'Axoloto', 'Wooper', t.t), 'Axoloto de Paldea');
+  assert.equal(pokeapiIdentifier('Paldean Wooper', 'wooper'), 'wooper-paldea');
   assert.equal(pokeapiIdentifier('Gigantamax Venusaur', 'venusaur'), 'venusaur-gmax');
   assert.equal(pokeapiIdentifier('Mega Charizard X', 'charizard'), 'charizard-mega-x');
   assert.equal(pokeapiIdentifier('Charizard', 'charizard', true), 'charizard');
@@ -43,4 +45,14 @@ test('manquant collecté', () => {
   assert.deepEqual([...x.missing], [['Moonlit shore', '6-0']]);
   assert.equal(x.t('Route 9', 'Route 9'), 'Route 9');
   assert.equal(x.missing.size, 1);
+});
+test('segments : lieux et objets officiels reconnus', () => {
+  assert.equal(segments('Bell Tower · Johto', { ...ctx, t: createTranslator({ Johto: 'Johto' }).t }), 'Tour Carillon · Johto');
+  assert.equal(segments('Chargestone Cave B2F', ctx), 'Grotte Électrolithe B2F');
+});
+test('le nom officiel gagne sur une entrée homonyme du dictionnaire', () => {
+  const x = createTranslator({ Grass: 'Hautes herbes', '!Sprout Tower': 'Tour Chétiflor' });
+  assert.equal(x.t('Grass', 'Plante'), 'Plante');
+  assert.equal(x.t('Grass'), 'Hautes herbes');
+  assert.equal(x.t('Sprout Tower', 'Tour CHETIFLOR'), 'Tour Chétiflor');
 });

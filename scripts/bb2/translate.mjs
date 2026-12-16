@@ -42,6 +42,15 @@ export function segments(en, ctx) {
     if ((m = s.match(/^Lv\.? ([\d–-]+)$/))) return `N. ${m[1]}`;
     if (/^\d+%$/.test(s) || /^B?\d+F$/.test(s)) return s;
     if ((m = s.match(/^(\d+) badges?$/))) return s;
-    return ctx.t(s, undefined, en);
+    return ctx.t(s, official(s, ctx), en);
   }).join(' — ')).join(' · ');
+}
+
+// nom officiel d'un lieu ou d'un objet cité tel quel (étage final conservé : « Grotte Électrolithe B2F »)
+function official(text, ctx) {
+  const dot = text.endsWith('.') ? '.' : ''; // la recherche ignore la ponctuation : on remet le point final
+  const s = dot ? text.slice(0, -1) : text;
+  const floor = s.match(/^(.+) (B?\d+F)$/);
+  const fr = ctx.locations(s) ?? ctx.items(s) ?? (floor && ctx.locations(floor[1]) ? `${ctx.locations(floor[1])} ${floor[2]}` : undefined);
+  return fr && fr + dot;
 }

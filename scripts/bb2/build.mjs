@@ -21,7 +21,8 @@ const [abilityFlavor, moveFlavor, official] = await Promise.all([
   loadFlavor('ability_flavor_text', 'ability_id'), loadFlavor('move_flavor_text', 'move_id'), loadOfficial()]);
 
 const { t, missing } = createTranslator(dict);
-const ctx = { t, items: items.fr, moves: moveNames.fr, types: types.fr, locations: locations.fr };
+// les corrections « !<lieu> » du dictionnaire s'appliquent aussi aux lieux cités dans les textes libres
+const ctx = { t, items: items.fr, moves: moveNames.fr, types: types.fr, locations: (en) => dict[`!${en}`] ?? locations.fr(en) };
 const type = (en) => t(en, types.fr(en), 'type');
 const seg = (s) => segments(s, ctx);
 
