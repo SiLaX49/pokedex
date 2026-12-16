@@ -1,6 +1,6 @@
 import { esc, num } from '../util.js';
 import { href } from '../route.js';
-import { calcStats, clampInputs, NATURES, STAT_NAMES, DEFAULTS } from '../stats.js';
+import { calcStats, calcRange, clampInputs, NATURES, STAT_NAMES, DEFAULTS } from '../stats.js';
 import { weaknesses } from '../types.js';
 import { typeBadge } from './list.js';
 
@@ -8,12 +8,14 @@ const METHODS = { lv: ['Niveau', 'N.'], tm: ['CT / CS', 'CT'], egg: ['Œuf', nul
 const FIELD = { stats: 'Stats de base', types: 'Types', abilities: 'Talents' };
 const NONE = '<p class="muted">Non documenté.</p>';
 // le calculateur garde ses réglages d'une fiche à l'autre
-const calc = { level: DEFAULTS.level, nature: DEFAULTS.nature, ivs: Array(6).fill(DEFAULTS.iv), evs: Array(6).fill(DEFAULTS.ev) };
+const calc = { level: DEFAULTS.level, nature: DEFAULTS.nature, ivs: Array(6).fill(DEFAULTS.iv), evs: Array(6).fill(DEFAULTS.ev), grades: Array(6).fill('S') };
 
 export function render(el, { data, game, route }) {
   const p = data.pokemon.find((x) => x.key === route.id);
   if (!p) { location.replace(href(game.id, 'list')); return; } // adresse inconnue : retour à la liste
   document.title = `${p.name} — ${game.name}`;
+  const G = game.ivGrades?.scale;
+  const evRow = `<tr><th>EV</th>${calc.evs.map((v, i) => `<td><input data-ev="${i}" type="number" min="0" max="252" step="4" value="${v}" aria-label="EV ${STAT_NAMES[i]}"></td>`).join('')}</tr>`; // jeu qui note les IV par lettre (S, A, B…) au lieu de les afficher
   const link = (key, name) => (key ? `<a href="${href(game.id, 'pokemon', key)}">${esc(name)}</a>` : esc(name));
   const abilityLink = (id) => `<a href="${href(game.id, 'ability', id)}">${esc(data.abilities[id]?.n ?? id)}</a>`;
   const showChange = (c) => {
@@ -49,13 +51,15 @@ export function render(el, { data, game, route }) {
         <label>Nature <select id="c-nature">${NATURES.map((n) => `<option ${n.name === calc.nature ? 'selected' : ''}>${n.name}</option>`).join('')}</select></label>
       </div>
       <div class="tablewrap"><table class="calc"><thead><tr><th></th>${STAT_NAMES.map((s) => `<th>${s}</th>`).join('')}</tr></thead><tbody>
-        <tr><th>IV</th>${calc.ivs.map((v, i) => `<td><input data-iv="${i}" type="number" min="0" max="31" value="${v}" aria-label="IV ${STAT_NAMES[i]}"></td>`).join('')}</tr>
-        <tr><th>EV</th>${calc.evs.map((v, i) => `<td><input data-ev="${i}" type="number" min="0" max="252" step="4" value="${v}" aria-label="EV ${STAT_NAMES[i]}"></td>`).join('')}</tr>
+        ${G ? `<tr><th>Lettre</th>${calc.grades.map((g, i) => `<td><select data-grade="${i}" aria-label="Lettre ${STAT_NAMES[i]}">${G.map(([l, lo, hi]) => `<option value="${esc(l)}" ${l === g ? 'selected' : ''}>${esc(l)} (IV ${lo === hi ? lo : `${lo}–${hi}`})</option>`).join('')}</select></td>`).join('')}</tr>`
+          : `<tr><th>IV</th>${calc.ivs.map((v, i) => `<td><input data-iv="${i}" type="number" min="0" max="31" value="${v}" aria-label="IV ${STAT_NAMES[i]}"></td>`).join('')}</tr>${evRow}`}
         <tr class="result"><th>Stat</th>${STAT_NAMES.map((_, i) => `<td id="r-${i}"></td>`).join('')}</tr>
         <tr class="muted"><th>N. 50</th>${STAT_NAMES.map((_, i) => `<td id="m50-${i}"></td>`).join('')}</tr>
         <tr class="muted"><th>N. 100</th>${STAT_NAMES.map((_, i) => `<td id="m100-${i}"></td>`).join('')}</tr>
       </tbody></table></div>
-      <p class="muted" id="ev-total"></p></section>
+      ${G ? `<details class="advanced"><summary>Réglages avancés (EV)</summary><div class="tablewrap"><table class="calc"><thead><tr><th></th>${STAT_NAMES.map((s) => `<th>${s}</th>`).join('')}</tr></thead><tbody>${evRow}</tbody></table></div></details>` : ''}
+      <p class="muted" id="ev-total"></p>
+      ${G && !game.ivGrades.confirmed ? '<p class="muted">Ce jeu note les IV par lettre. L’échelle utilisée ici (IV de chaque lettre) n’est pas encore confirmée pour ce jeu.</p>' : ''}</section>
     <section class="panel"><h2>Faiblesses et résistances</h2>
       <dl class="weak">${WEAK.filter(([k]) => weak[k].length).map(([k, label]) => `<dt>${label}</dt><dd>${weak[k].map(typeBadge).join('')}</dd>`).join('')}</dl></section>
     <section class="panel"><h2>Où le trouver</h2>
@@ -72,7 +76,8 @@ export function render(el, { data, game, route }) {
   // calculateur
   const read = (edited) => {
     const v = clampInputs({ level: el.querySelector('#c-level').value, ivs: [...el.querySelectorAll('[data-iv]')].map((i) => i.value), evs: [...el.querySelectorAll('[data-ev]')].map((i) => i.value) }, edited);
-    Object.assign(calc, v, { nature: el.querySelector('#c-nature').value });
+    Object.assign(calc, G ? { level: v.level, evs: v.evs } : v, { nature: el.querySelector('#c-nature').value });
+    if (G) calc.grades = [...el.querySelectorAll('[data-grade]')].map((g) => g.value);
     return calc;
   };
   const update = (fix, edited) => {
@@ -82,7 +87,7 @@ export function render(el, { data, game, route }) {
       el.querySelectorAll('[data-iv]').forEach((i, k) => { i.value = c.ivs[k]; });
       el.querySelectorAll('[data-ev]').forEach((i, k) => { i.value = c.evs[k]; });
     }
-    const r = calcStats(p.stats, c, p.num);
+    const r = G ? calcRange(p.stats, c, p.num, G).map(([a, b]) => (a === b ? a : `${a}–${b}`)) : calcStats(p.stats, c, p.num);
     // pour chaque stat, une nature qui la baisse (min) ou l'augmente (max)
     const bound = (lv, iv, ev, key) => p.stats.map((_, i) => calcStats(p.stats, { level: lv, ivs: Array(6).fill(iv), evs: Array(6).fill(ev),
       nature: (NATURES.find((n) => n[key] === i) ?? NATURES[0]).name }, p.num)[i]);
@@ -95,7 +100,7 @@ export function render(el, { data, game, route }) {
     }
     el.querySelector('#ev-total').textContent = `Total EV : ${c.evs.reduce((a, b) => a + b, 0)} / 510. Lignes N. 50 et N. 100 : minimum (IV 0, EV 0, nature défavorable) – maximum (IV 31, EV 252, nature favorable).`;
   };
-  el.querySelectorAll('.calc-in input, .calc-in select, .calc input').forEach((i) => { i.oninput = () => update(false); i.onchange = () => update(true, i.dataset.ev != null ? Number(i.dataset.ev) : null); });
+  el.querySelectorAll('.calc-in input, .calc-in select, .calc input, .calc select').forEach((i) => { i.oninput = () => update(false); i.onchange = () => update(true, i.dataset.ev != null ? Number(i.dataset.ev) : null); });
   update(false);
 
   const sh = el.querySelector('#shiny');

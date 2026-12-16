@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { calcStats, clampInputs, NATURES } from '../site/js/stats.js';
+import { calcStats, clampInputs, NATURES, calcRange, gradeOf } from '../site/js/stats.js';
 import { effectiveness, weaknesses, TYPES } from '../site/js/types.js';
 import { parseRoute, href } from '../site/js/route.js';
 import { filterForms, generation, GENERATIONS } from '../site/js/search.js';
@@ -83,4 +83,16 @@ test('recherche : filtre par talent caché', () => {
   const forms = [f(1, [{ id: 65, hidden: false }, { id: 34, hidden: true }]), f(4, [{ id: 66, hidden: false }, { id: 94, hidden: true }]), f(7, [{ id: 34, hidden: false }])];
   assert.deepEqual(filterForms(forms, { hidden: '34' }).map((p) => p.num), [1]); // talent normal ailleurs : exclu
   assert.equal(filterForms(forms, { hidden: '' }).length, 3);
+});
+const GRADES = [['S', 31, 31], ['A', 23, 30], ['B', 16, 22], ['C', 8, 15], ['D', 1, 7], ['F', 0, 0]];
+test('lettres : fourchette de stats d’après la lettre de chaque IV', () => {
+  // Lianaja N. 22, nature -Atq +Déf. Spé., EV 0 : la fourchette couvre IV mini–maxi de la lettre
+  const r = calcRange([60, 60, 75, 60, 75, 83], { level: 22, nature: 'Gentil', grades: ['C', 'B', 'D', 'C', 'B', 'B'], evs: [0, 0, 0, 0, 0, 0] }, 495, GRADES);
+  assert.deepEqual(r[0], calcStats([60, 60, 75, 60, 75, 83], { level: 22, nature: 'Gentil', ivs: [8, 16, 1, 8, 16, 16], evs: Array(6).fill(0) }, 495).map((v, i) => [v, calcStats([60, 60, 75, 60, 75, 83], { level: 22, nature: 'Gentil', ivs: [15, 22, 7, 15, 22, 22], evs: Array(6).fill(0) }, 495)[i]])[0]);
+  assert.deepEqual(calcRange([100, 100, 100, 100, 100, 100], { level: 100, nature: 'Hardi', grades: Array(6).fill('S'), evs: Array(6).fill(0) }, 1, GRADES)[1], [236, 236]);
+});
+test('lettres : lettre inconnue → S', () => {
+  assert.deepEqual(calcRange([100, 100, 100, 100, 100, 100], { level: 100, nature: 'Hardi', grades: Array(6).fill('?'), evs: Array(6).fill(0) }, 1, GRADES)[1], [236, 236]);
+  assert.equal(gradeOf(GRADES, 20), 'B');
+  assert.equal(gradeOf(GRADES, 0), 'F');
 });

@@ -1,1 +1,4 @@
-[{ "id": "bb2", "name": "Pokémon Boundless Black 2", "data": "data/bb2.json", "kind": "fangame" }]
+[{
+  "id": "bb2", "name": "Pokémon Boundless Black 2", "data": "data/bb2.json", "kind": "fangame",
+  "ivGrades": { "confirmed": false, "scale": [["S", 31, 31], ["A", 23, 30], ["B", 16, 22], ["C", 8, 15], ["D", 1, 7], ["F", 0, 0]] }
+}]

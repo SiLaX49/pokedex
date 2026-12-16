@@ -36,3 +36,12 @@ export function calcStats(base, { level, nature, ivs, evs }, num) {
     return Math.floor((core + 5) * mult);
   });
 }
+
+// Jeux qui notent les IV par lettre (échelle [lettre, IV mini, IV maxi]) : une lettre couvre plusieurs IV, d'où une fourchette
+const range = (scale, letter) => scale.find(([l]) => l === letter) ?? scale[0];
+export const gradeOf = (scale, iv) => scale.find(([, lo, hi]) => iv >= lo && iv <= hi)?.[0] ?? scale[0][0];
+export function calcRange(base, { level, nature, grades, evs }, num, scale) {
+  const at = (k) => calcStats(base, { level, nature, evs, ivs: grades.map((g) => range(scale, g)[k]) }, num);
+  const lo = at(1), hi = at(2);
+  return lo.map((v, i) => [v, hi[i]]);
+}
